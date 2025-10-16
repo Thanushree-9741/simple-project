@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karnataka Food Recipes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-image: url('https://img.freepik.com/premium-photo/south-indian-food-meals-served-banana-leaf-with-rice-sambar-rasam-curd-papad_522560-1090.jpg');
+      background-size: cover;
+      background-attachment: fixed;
+      background-position: center;
+    }
+    nav:hover {
+      color: azure;
+    }
+  </style>
+</head>
+<body class="bg-amber-50 text-amber-900 min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="bg-amber-800 text-white p-4 flex justify-between items-center shadow-lg">
+    <h1 class="text-2xl font-bold">🍛 Karnataka Food Recipes</h1>
+    <button id="logoutBtn"
+      class="hidden bg-amber-700 px-4 py-2 rounded hover:bg-amber-900 transition-colors"
+      onclick="logout()">Logout</button>
+  </nav>
+
+  <!-- Main Section -->
+  <main class="p-6 bg-white bg-opacity-90 backdrop-blur-sm m-6 rounded-2xl shadow-lg">
+    <h2 class="text-3xl font-semibold mb-6 text-center text-amber-900">Popular Karnataka Dishes</h2>
+    <div id="recipeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="recipeDetail" class="fixed inset-0 flex items-center justify-center hidden z-50">
+    <div class="absolute inset-0 bg-black bg-opacity-50" onclick="closeRecipeDetail()"></div>
+    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full relative z-10 overflow-hidden">
+      <div id="modalContent" class="p-6"></div>
+    </div>
+  </div>
+
+  <script>
+    // =======================
+    // Recipe Data
+    // =======================
+    const recipes = [
+      {
+        name: "Masala Dosa",
+        image: "https://www.cookwithmanali.com/wp-content/uploads/2020/05/Masala-Dosa.jpg",
+        description: "A crispy golden dosa stuffed with spiced potato filling.",
+        ingredients: ["Dosa batter", "Boiled potatoes", "Onion", "Mustard seeds", "Turmeric", "Curry leaves"],
+        steps: ["Prepare dosa batter.", "Make potato masala.", "Spread batter on tawa and fill with masala.", "Serve hot with chutney and sambar."],
+        prepTime: "15 min",
+        cookTime: "10 min"
+      },
+      {
+        name: "Ragi Mudde",
+        image: "https://www.archanaskitchen.com/images/archanaskitchen/1-Author/poojanadathur/Ragi_Mudde_Ragi_Sangati_Finger_Millet_Balls.jpg",
+        description: "Healthy and traditional finger millet balls served with spicy sambar or gravy.",
+        ingredients: ["Ragi flour", "Water", "Salt"],
+        steps: ["Boil water with salt.", "Add ragi flour and mix well.", "Shape into balls and serve with curry."],
+        prepTime: "10 min",
+        cookTime: "15 min"
+      },
+      {
+        name: "Bisi Bele Bath",
+        image: "https://www.vegrecipesofindia.com/wp-content/uploads/2018/11/bisi-bele-bath-recipe.jpg",
+        description: "A delicious rice-lentil dish cooked with tamarind and special spice mix.",
+        ingredients: ["Rice", "Toor dal", "Tamarind", "Bisi bele bath masala", "Vegetables", "Ghee"],
+        steps: ["Cook rice and dal.", "Mix tamarind and spices.", "Combine all and cook till thick consistency."],
+        prepTime: "20 min",
+        cookTime: "25 min"
+      },
+      {
+        name: "Mysore Pak",
+        image: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/10/mysore-pak-recipe.jpg",
+        description: "Soft, rich sweet made from gram flour, ghee, and sugar — a Karnataka classic!",
+        ingredients: ["Gram flour", "Ghee", "Sugar", "Water"],
+        steps: ["Make sugar syrup.", "Add flour and ghee gradually.", "Cook until mixture leaves sides of pan.", "Cut into pieces."],
+        prepTime: "10 min",
+        cookTime: "15 min"
+      },
+      {
+        name: "Mangalore Buns",
+        image: "https://www.vegrecipesofindia.com/wp-content/uploads/2021/06/mangalore-buns-recipe-1.jpg",
+        description: "Sweet and fluffy banana puris — a breakfast favorite in coastal Karnataka.",
+        ingredients: ["Ripe bananas", "Flour", "Sugar", "Curd", "Baking soda"],
+        steps: ["Mash bananas and mix ingredients.", "Rest dough for few hours.", "Roll and deep fry till golden."],
+        prepTime: "15 min",
+        cookTime: "10 min"
+      },
+      {
+        name: "Neer Dosa",
+        image: "https://www.vegrecipesofindia.com/wp-content/uploads/2021/06/neer-dosa-recipe-1.jpg",
+        description: "Soft, thin dosa made from watery rice batter — light and perfect with chutney.",
+        ingredients: ["Rice", "Salt", "Water"],
+        steps: ["Soak and grind rice.", "Make thin batter.", "Cook dosa on nonstick tawa without oil."],
+        prepTime: "8 hr (soaking)",
+        cookTime: "10 min"
+      }
+    ];
+
+    // =======================
+    // Render Recipes
+    // =======================
+    function renderRecipeGrid() {
+      const grid = document.getElementById('recipeGrid');
+      grid.innerHTML = recipes.map(r => `
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition cursor-pointer" onclick="showRecipeDetail('${r.name}')">
+          <img src="${r.image}" alt="${r.name}" class="h-48 w-full object-cover">
+          <div class="p-4">
+            <h3 class="text-xl font-semibold text-amber-900">${r.name}</h3>
+            <p class="text-amber-700 mt-2">${r.description}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =======================
+    // Show Recipe Detail
+    // =======================
+    function showRecipeDetail(name) {
+      const recipe = recipes.find(r => r.name === name);
+      const modal = document.getElementById('recipeDetail');
+      const modalContent = document.getElementById('modalContent');
+
+      modalContent.innerHTML = `
+        <img src="${recipe.image}" alt="${recipe.name}" class="w-full h-60 object-cover rounded-t-lg">
+        <h2 class="text-3xl font-bold text-amber-900 mt-4">${recipe.name}</h2>
+        <p class="text-amber-700 mt-2">${recipe.description}</p>
+
+        <h3 class="text-xl font-semibold text-amber-800 mt-4">Ingredients</h3>
+        <ul class="list-disc list-inside text-amber-700">
+          ${recipe.ingredients.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+
+        <h3 class="text-xl font-semibold text-amber-800 mt-4">Steps</h3>
+        <ol class="list-decimal list-inside text-amber-700">
+          ${recipe.steps.map(s => `<li>${s}</li>`).join('')}
+        </ol>
+
+        <div class="flex justify-between mt-4 text-sm text-amber-600">
+          <span>Prep: ${recipe.prepTime}</span>
+          <span>Cook: ${recipe.cookTime}</span>
+        </div>
+
+        <div class="text-right mt-6">
+          <button onclick="closeRecipeDetail()" class="bg-amber-700 text-white px-4 py-2 rounded hover:bg-amber-800">Close</button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closeRecipeDetail() {
+      document.getElementById('recipeDetail').classList.add('hidden');
+    }
+
+    // =======================
+    // Logout Function
+    // =======================
+    function logout() {
+      localStorage.removeItem('username');
+      localStorage.removeItem('loggedIn');
+      updateAuthUI();
+      alert('You have been logged out successfully!');
+      window.location.href = 'index.html';
+    }
+
+    function updateAuthUI() {
+      const logoutBtn = document.getElementById('logoutBtn');
+      const loggedIn = localStorage.getItem('loggedIn');
+      if (loggedIn) logoutBtn.classList.remove('hidden');
+      else logoutBtn.classList.add('hidden');
+    }
+
+    // =======================
+    // Simulate Login (for testing)
+    // =======================
+    if (!localStorage.getItem('loggedIn')) {
+      localStorage.setItem('loggedIn', true);
+      localStorage.setItem('username', 'Thanu');
+    }
+
+    // =======================
+    // Initialize
+    // =======================
+    window.onload = function() {
+      updateAuthUI();
+      renderRecipeGrid();
+    };
+  </script>
+</body>
+</html>
